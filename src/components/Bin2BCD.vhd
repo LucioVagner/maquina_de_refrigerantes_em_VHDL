@@ -1,6 +1,6 @@
 library IEEE;
 use IEEE.std_logic_1164.all;
-use IEEE.std_logic_unsigned.all;
+use IEEE.numeric_std.all;
 
 entity Bin2BCD is
     port (
@@ -14,9 +14,9 @@ architecture arq of Bin2BCD is
 begin
     process (bin)
     begin
-        if bin >= "1010" then   
+        if unsigned(bin) >= 10 then   
             dezena  <= "0001";
-            unidade <= bin - "1010"; 
+            unidade <= std_logic_vector(unsigned(bin) - 10); 
         else
             dezena  <= "0000";
             unidade <= bin;

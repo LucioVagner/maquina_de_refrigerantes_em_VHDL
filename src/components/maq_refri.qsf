@@ -87,3 +87,14 @@ set_location_assignment PIN_AB26 -to HEX2[4]
 set_location_assignment PIN_AB25 -to HEX2[5]
 set_location_assignment PIN_Y24 -to HEX2[6]
 set_instance_assignment -name PARTITION_HIERARCHY root_partition -to | -section_id Top
+set_global_assignment -name VHDL_FILE div_freq1hz.vhd
+
+set_global_assignment -name VHDL_FILE CtrlLogic.vhd
+
+set_global_assignment -name VHDL_FILE Contador.vhd
+
+set_global_assignment -name VHDL_FILE Bin2BCD.vhd
+
+set_global_assignment -name VHDL_FILE Dec7seg.vhd
+
+set_global_assignment -name VHDL_FILE maq_refri.vhd

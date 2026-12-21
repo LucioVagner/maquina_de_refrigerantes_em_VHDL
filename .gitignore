@@ -35,3 +35,7 @@ work/
 
 *.ddb
 *.csv
+/build/
+/maq_refri_tb
+*.cf
+*.ghw
