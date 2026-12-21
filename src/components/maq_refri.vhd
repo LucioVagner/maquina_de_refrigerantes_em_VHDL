@@ -2,6 +2,7 @@ library IEEE;
 use IEEE.std_logic_1164.all;
 
 entity maq_refri is
+    generic (HALF_PERIOD_CYCLES : positive := 13500000);
     port (
         clk         : in  std_logic;
         rst         : in  std_logic;
@@ -21,22 +22,7 @@ end maq_refri;
 
 architecture estrutural of maq_refri is
 
-    component div_freq1hz
-        port (
-            clock : in  std_logic;
-            reset : in  std_logic;
-            q     : out std_logic
-        );
-    end component;
 
-    component EdgeDetect
-        port (
-            clock : in  std_logic;
-            reset : in  std_logic;
-            D     : in  std_logic;
-            pulse : out std_logic
-        );
-    end component;
 
     component CtrlLogic
         port (
@@ -97,16 +83,23 @@ begin
 
     
     
-    divisor: Div_freq1Hz 
+    divisor: entity work.Div_freq1Hz
+        generic map (HALF_PERIOD_CYCLES => HALF_PERIOD_CYCLES) 
         port map (clock => clk, reset => rst, q => clk_1Hz);
 
-    detector_venda: EdgeDetect 
-        port map (clock => clk_1Hz, reset => rst, D => venda_ok_sig, pulse => pulse_release);
+    process(clk_1Hz, rst)
+    begin
+        if rst = '1' then
+            pulse_release <= '0';
+        elsif rising_edge(clk_1Hz) then
+            pulse_release <= venda_ok_sig;
+        end if;
+    end process;
 
     cerebro: CtrlLogic 
         port map (
             I_Mode => I_Mode, I_CanNumber => I_CanNumber, I_ticket => I_ticket,
-            I_release => pulse_release, fichas => fichas_4b(2 downto 0), 
+            I_release => venda_ok_sig, fichas => fichas_4b(2 downto 0), 
             estoque => estoque_sig, op_fichas => op_fichas_sig, 
             op_estoque => op_estoque_sig, load_val => load_val_sig, 
             venda_ok => venda_ok_sig
@@ -121,7 +114,7 @@ begin
     conversor_bcd: Bin2BCD 
         port map (bin => estoque_sig, dezena => bcd_dezena, unidade => bcd_unidade);
 
-    -- Gambiarra padrao pra transformar 3 bits de ficha em 4 bits pro display
+    -- Extensão de 3 para 4 bits para o display
     disp_fichas: Dec7seg 
         port map (bcd => ('0' & fichas_4b(2 downto 0)), seg => HEX2);
 
